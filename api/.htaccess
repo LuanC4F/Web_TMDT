@@ -1,0 +1,5 @@
+# These rules only apply on Apache hosts.
+# On nginx/OpenResty hosts this file is safely ignored.
+<IfModule mod_rewrite.c>
+    RewriteEngine Off
+</IfModule>

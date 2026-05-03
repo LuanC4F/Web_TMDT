@@ -1,0 +1,20 @@
+RewriteEngine On
+
+# --- Security: Block sensitive files ---
+RewriteRule ^\.env$    - [F,L]
+RewriteRule ^server\.js$ - [F,L]
+RewriteRule ^server/   - [F,L]
+RewriteRule ^package   - [F,L]
+RewriteRule ^node_modules/ - [F,L]
+
+# --- Friendly URL: /admin → admin.html ---
+RewriteRule ^admin/?$ admin.html [L]
+
+# --- API Router: /api/* → api/index.php ---
+RewriteCond %{REQUEST_URI} ^/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^api/(.*)$ api/index.php?route=$1 [L,QSA]
+
+# --- PHP setup script (delete after first use) ---
+# /setup → setup.php
+RewriteRule ^setup/?$ setup.php [L]

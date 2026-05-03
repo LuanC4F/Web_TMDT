@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Receipt — KhoBau Digital</title>
+  <meta name="description" content="Your payment receipt from KhoBau Digital">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0f;
+      color: #e0ddd5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .receipt-card {
+      background: linear-gradient(145deg, #141420, #1a1a2e);
+      border: 1px solid rgba(210, 190, 150, 0.15);
+      border-radius: 16px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .receipt-header {
+      background: linear-gradient(135deg, #2a2520, #1a1a2e);
+      padding: 32px 28px;
+      text-align: center;
+      border-bottom: 1px solid rgba(210, 190, 150, 0.1);
+    }
+
+    .receipt-header .status-icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 28px;
+    }
+
+    .status-paid .status-icon { background: rgba(76, 175, 80, 0.15); }
+    .status-pending .status-icon { background: rgba(255, 193, 7, 0.15); }
+    .status-cancelled .status-icon { background: rgba(244, 67, 54, 0.15); }
+
+    .receipt-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      letter-spacing: 0.05em;
+      color: #f5f0e8;
+      margin-bottom: 4px;
+    }
+
+    .receipt-header .subtitle {
+      font-size: 0.85rem;
+      color: #8a8780;
+    }
+
+    .receipt-body { padding: 28px; }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.9rem;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #8a8780; }
+    .info-value { color: #f5f0e8; font-weight: 500; text-align: right; }
+    .info-value.order-code { font-family: monospace; font-size: 0.85rem; letter-spacing: 0.05em; }
+
+    .items-section {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(210, 190, 150, 0.1);
+    }
+
+    .items-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #8a8780;
+      margin-bottom: 12px;
+    }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 0.85rem;
+    }
+
+    .item-name { color: #c8c4bc; }
+    .item-qty { color: #8a8780; margin-left: 4px; }
+    .item-price { color: #f5f0e8; font-weight: 500; }
+
+    .total-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(210, 190, 150, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .total-label {
+      font-size: 0.95rem;
+      color: #c8c4bc;
+      font-weight: 500;
+    }
+
+    .total-amount {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      color: #d2be96;
+      font-weight: 600;
+    }
+
+    .receipt-footer {
+      padding: 20px 28px 28px;
+      text-align: center;
+    }
+
+    .btn-back {
+      display: inline-block;
+      padding: 12px 32px;
+      background: linear-gradient(135deg, #d2be96, #b8a47a);
+      color: #0a0a0f;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: all 0.3s ease;
+    }
+
+    .btn-back:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(210, 190, 150, 0.3);
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 60px 28px;
+      color: #8a8780;
+    }
+
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid rgba(210, 190, 150, 0.15);
+      border-top-color: #d2be96;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-state {
+      text-align: center;
+      padding: 40px 28px;
+      color: #f44336;
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 12px; }
+      .receipt-header { padding: 24px 20px; }
+      .receipt-body { padding: 20px; }
+      .receipt-header h1 { font-size: 1.3rem; }
+      .receipt-actions { flex-direction: column; }
+    }
+
+    /* Action buttons */
+    .receipt-actions {
+      display: flex;
+      gap: 10px;
+      padding: 0 28px 20px;
+    }
+
+    .receipt-action-btn {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .receipt-action-btn.btn-pay {
+      background: linear-gradient(135deg, #d2be96, #b8a47a);
+      color: #0a0a0f;
+    }
+
+    .receipt-action-btn.btn-pay:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(210, 190, 150, 0.3);
+    }
+
+    .receipt-action-btn.btn-cancel {
+      background: rgba(244, 67, 54, 0.1);
+      color: #f44336;
+      border: 1px solid rgba(244, 67, 54, 0.25);
+    }
+
+    .receipt-action-btn.btn-cancel:hover {
+      background: rgba(244, 67, 54, 0.2);
+    }
+
+    .receipt-action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+<div class="receipt-card" id="receipt">
+  <div class="loading-state" id="loading">
+    <div class="spinner"></div>
+    <p data-i18n="receipt.loading">Loading receipt...</p>
+  </div>
+</div>
+
+<script src="/js/i18n.js?v=2"></script>
+
+<script>
+const formatPrice = (amount) =>
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+
+async function loadReceipt() {
+  const params = new URLSearchParams(window.location.search);
+  const orderCode = params.get('orderCode');
+  const orderId   = params.get('order_id');
+
+  if (!orderCode && !orderId) {
+    showError('No order information found.');
+    return;
+  }
+
+  try {
+    let order = null;
+
+    if (orderId) {
+      // Direct order ID
+      const res = await fetch(`/api/index.php?route=orders/${orderId}`, {
+        credentials: 'same-origin'
+      });
+      if (!res.ok) throw new Error('Order not found');
+      const data = await res.json();
+      order = data.order;
+    } else if (orderCode) {
+      // PayOS orderCode — convert to our order ID
+      const realOrderId = parseInt(orderCode) - 1000000;
+      const res = await fetch(`/api/index.php?route=orders/${realOrderId}`, {
+        credentials: 'same-origin'
+      });
+      if (!res.ok) throw new Error('Order not found');
+      const data = await res.json();
+      order = data.order;
+    }
+
+    if (!order) throw new Error('Order data missing');
+
+    renderReceipt(order);
+  } catch (err) {
+    showError(err.message || 'Failed to load receipt. Please log in and check your order history.');
+  }
+}
+
+function renderReceipt(order) {
+  const isPaid = order.payment_status === 'paid';
+  const isCancelled = order.status === 'cancelled';
+  const isUnpaid = !isPaid && !isCancelled;
+
+  let statusClass = 'status-pending';
+  let statusIcon  = '⏳';
+  let statusTitle = currentLang === 'vi' ? 'Chờ Thanh Toán' : 'Payment Pending';
+  let statusSub   = currentLang === 'vi' ? 'Đang chờ xác nhận thanh toán' : 'Waiting for payment confirmation';
+
+  if (isPaid) {
+    statusClass = 'status-paid';
+    statusIcon  = '✓';
+    statusTitle = currentLang === 'vi' ? 'Thanh Toán Thành Công' : 'Payment Successful';
+    statusSub   = currentLang === 'vi' ? 'Cảm ơn bạn đã mua hàng!' : 'Thank you for your purchase!';
+  } else if (isCancelled) {
+    statusClass = 'status-cancelled';
+    statusIcon  = '✕';
+    statusTitle = currentLang === 'vi' ? 'Đã Hủy Thanh Toán' : 'Payment Cancelled';
+    statusSub   = currentLang === 'vi' ? 'Đơn hàng này đã bị hủy' : 'This order was cancelled';
+  }
+
+  let itemsHtml = '';
+  if (order.items && order.items.length) {
+    order.items.forEach(item => {
+      itemsHtml += `
+        <div class="item-row">
+          <span>
+            <span class="item-name">${item.name}</span>
+            <span class="item-qty">× ${item.quantity}</span>
+          </span>
+          <span class="item-price">${formatPrice(item.price * item.quantity)}</span>
+        </div>`;
+    });
+  }
+
+  const dateStr = order.created_at
+    ? new Date(order.created_at).toLocaleDateString(currentLang === 'vi' ? 'vi-VN' : 'en-GB', { day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' })
+    : '';
+
+  document.getElementById('receipt').innerHTML = `
+    <div class="receipt-header ${statusClass}">
+      <div class="status-icon">${statusIcon}</div>
+      <h1>${statusTitle}</h1>
+      <p class="subtitle">${statusSub}</p>
+    </div>
+    <div class="receipt-body">
+      <div class="info-row">
+        <span class="info-label">${t('receipt.orderCode')}</span>
+        <span class="info-value order-code">${order.order_code}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${currentLang === 'vi' ? 'Ngày' : 'Date'}</span>
+        <span class="info-value">${dateStr}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${currentLang === 'vi' ? 'Thanh toán' : 'Payment'}</span>
+        <span class="info-value">${isPaid ? 'PayOS ✓' : order.payment_status}</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">${t('receipt.status')}</span>
+        <span class="info-value">${order.status}</span>
+      </div>
+      ${itemsHtml ? `
+        <div class="items-section">
+          <div class="items-title">${t('receipt.items')}</div>
+          ${itemsHtml}
+        </div>
+      ` : ''}
+      <div class="total-section">
+        <span class="total-label">${currentLang === 'vi' ? 'Tổng thanh toán' : 'Total Paid'}</span>
+        <span class="total-amount">${formatPrice(order.total_amount)}</span>
+      </div>
+    </div>
+    ${isUnpaid ? `
+    <div class="receipt-actions">
+      <button class="receipt-action-btn btn-pay" onclick="payOrder(${order.id})">
+        ${t('orders.payNow')}
+      </button>
+      <button class="receipt-action-btn btn-cancel" onclick="cancelReceiptOrder(${order.id})">
+        ${t('orders.cancelOrder')}
+      </button>
+    </div>
+    ` : ''}
+    <div class="receipt-footer">
+      <a href="/" class="btn-back">${t('receipt.backToStore')}</a>
+    </div>
+  `;
+}
+
+function showError(msg) {
+  document.getElementById('receipt').innerHTML = `
+    <div class="error-state">
+      <p style="font-size:1.2rem;margin-bottom:8px">⚠</p>
+      <p>${msg}</p>
+      <br>
+      <a href="/" class="btn-back" style="display:inline-block;margin-top:12px">${t('receipt.backToStore')}</a>
+    </div>
+  `;
+}
+
+loadReceipt();
+
+async function receiptApiFetch(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  const route = path.startsWith('/') ? path.substring(1) : path;
+  const res = await fetch(`/api/index.php?route=${route}`, {
+    ...options, headers, credentials: 'same-origin',
+  });
+  const data = await res.json();
+  if (!res.ok) throw { status: res.status, ...data };
+  return data;
+}
+
+async function payOrder(orderId) {
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '...';
+  try {
+    const data = await receiptApiFetch('/payment/create', {
+      method: 'POST',
+      body: JSON.stringify({ order_id: orderId }),
+    });
+    window.location.href = data.checkoutUrl;
+  } catch (err) {
+    alert(err.error || 'Payment failed');
+    btn.disabled = false;
+    btn.textContent = t('orders.payNow');
+  }
+}
+
+async function cancelReceiptOrder(orderId) {
+  if (!confirm(t('orders.confirmCancel'))) return;
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '...';
+  try {
+    await receiptApiFetch(`/orders/${orderId}`, { method: 'DELETE' });
+    // Reload to show updated status
+    loadReceipt();
+  } catch (err) {
+    alert(err.error || t('orders.cancelFailed'));
+    btn.disabled = false;
+    btn.textContent = t('orders.cancelOrder');
+  }
+}
+</script>
+</body>
+</html>

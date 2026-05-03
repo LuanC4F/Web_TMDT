@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Orders — KhoBau Digital</title>
+  <meta name="description" content="View your purchase history at KhoBau Digital">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0f;
+      color: #e0ddd5;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .orders-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 32px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: rgba(9, 9, 11, 0.95);
+      position: sticky; top: 0; z-index: 100;
+    }
+
+    .orders-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: #f5f0e8;
+      text-decoration: none;
+      letter-spacing: 0.08em;
+    }
+
+    .orders-back {
+      color: #8a8780;
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: color 0.2s;
+    }
+
+    .orders-back:hover { color: #d2be96; }
+
+    /* Container */
+    .orders-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+
+    .orders-page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 400;
+      color: #f5f0e8;
+      margin-bottom: 32px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Order Card */
+    .order-card {
+      background: linear-gradient(145deg, #141420, #1a1a2e);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .order-card:hover {
+      border-color: rgba(200, 169, 126, 0.2);
+    }
+
+    .order-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      cursor: pointer;
+    }
+
+    .order-card-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .order-code {
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: #f5f0e8;
+      letter-spacing: 0.04em;
+      font-weight: 500;
+    }
+
+    .order-date {
+      font-size: 0.78rem;
+      color: #8a8780;
+    }
+
+    .order-card-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .order-amount {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      color: #d2be96;
+      font-weight: 600;
+    }
+
+    /* Status badges */
+    .order-status {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .status-paid {
+      background: rgba(76, 175, 80, 0.15);
+      color: #4caf50;
+    }
+
+    .status-unpaid {
+      background: rgba(255, 193, 7, 0.15);
+      color: #ffc107;
+    }
+
+    .status-pending {
+      background: rgba(200, 169, 126, 0.15);
+      color: #C8A97E;
+    }
+
+    .status-cancelled {
+      background: rgba(244, 67, 54, 0.15);
+      color: #f44336;
+    }
+
+    .status-completed {
+      background: rgba(76, 175, 80, 0.15);
+      color: #4caf50;
+    }
+
+    /* Expandable items */
+    .order-details {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .order-card.expanded .order-details {
+      max-height: 600px;
+    }
+
+    .order-items-list {
+      padding: 0 24px 8px;
+    }
+
+    .order-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-size: 0.85rem;
+    }
+
+    .order-item-row:last-child { border-bottom: none; }
+
+    .order-item-name {
+      color: #c8c4bc;
+    }
+
+    .order-item-qty {
+      color: #8a8780;
+      margin-left: 4px;
+    }
+
+    .order-item-price {
+      color: #f5f0e8;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .order-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px 16px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .order-total-row {
+      font-size: 0.85rem;
+    }
+
+    .order-total-label { color: #8a8780; }
+    .order-total-value {
+      color: #d2be96;
+      font-weight: 600;
+      margin-left: 8px;
+    }
+
+    .order-receipt-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: #C8A97E;
+      text-decoration: none;
+      padding: 6px 14px;
+      border: 1px solid rgba(200, 169, 126, 0.25);
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .order-receipt-link:hover {
+      background: rgba(200, 169, 126, 0.1);
+      border-color: rgba(200, 169, 126, 0.4);
+    }
+
+    /* Expand arrow */
+    .expand-arrow {
+      width: 16px; height: 16px;
+      color: #5a5a60;
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .order-card.expanded .expand-arrow {
+      transform: rotate(180deg);
+    }
+
+    /* Empty / Loading */
+    .loading-state {
+      text-align: center;
+      padding: 80px 24px;
+      color: #8a8780;
+    }
+
+    .spinner {
+      width: 32px; height: 32px;
+      border: 3px solid rgba(210, 190, 150, 0.15);
+      border-top-color: #d2be96;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 80px 24px;
+    }
+
+    .empty-icon {
+      width: 56px; height: 56px;
+      margin: 0 auto 16px;
+      color: #5a5a60;
+    }
+
+    .empty-state h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: #f5f0e8;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p { color: #8a8780; margin-bottom: 24px; font-size: 0.9rem; }
+
+    .empty-state a {
+      display: inline-block;
+      padding: 12px 28px;
+      background: linear-gradient(135deg, #d2be96, #b8a47a);
+      color: #0a0a0f;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.3s;
+    }
+
+    .empty-state a:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(210, 190, 150, 0.3);
+    }
+
+    /* Discount row */
+    .order-discount-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 24px;
+      font-size: 0.82rem;
+      color: #4caf50;
+    }
+
+    /* Action buttons for unpaid orders */
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      padding: 0 24px 16px;
+    }
+
+    .order-action-btn {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-pay-now {
+      background: linear-gradient(135deg, #d2be96, #b8a47a);
+      color: #0a0a0f;
+    }
+
+    .btn-pay-now:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(210, 190, 150, 0.3);
+    }
+
+    .btn-cancel-order {
+      background: rgba(244, 67, 54, 0.1);
+      color: #f44336;
+      border: 1px solid rgba(244, 67, 54, 0.25);
+    }
+
+    .btn-cancel-order:hover {
+      background: rgba(244, 67, 54, 0.2);
+      border-color: rgba(244, 67, 54, 0.4);
+    }
+
+    .btn-cancel-order:disabled,
+    .btn-pay-now:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .orders-container { padding: 24px 16px 40px; }
+      .orders-page-title { font-size: 1.5rem; margin-bottom: 24px; }
+      .order-card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .order-card-right { width: 100%; justify-content: space-between; }
+      .order-amount { font-size: 1.1rem; }
+      .order-actions { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="orders-header">
+  <a href="/" class="orders-logo">KhoBau Digital</a>
+  <a href="/" class="orders-back" data-i18n="orders.continueShopping">← Continue Shopping</a>
+</header>
+
+<!-- Content -->
+<main class="orders-container" id="orders-content">
+  <div class="loading-state" id="loading">
+    <div class="spinner"></div>
+    <p data-i18n="orders.loading">Loading your orders...</p>
+  </div>
+</main>
+
+<script src="/js/i18n.js?v=2"></script>
+<script>
+/* Helpers */
+const formatPrice = (amount) =>
+  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+
+async function apiFetch(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  const route = path.startsWith('/') ? path.substring(1) : path;
+  const res = await fetch(`/api/index.php?route=${route}`, {
+    ...options, headers, credentials: 'same-origin',
+  });
+  const data = await res.json();
+  if (res.status === 401) {
+    throw { status: 401, error: 'Unauthorized' };
+  }
+  if (!res.ok) throw { status: res.status, ...data };
+  return data;
+}
+
+function getPaymentStatusLabel(status) {
+  const map = { paid: 'orders.paid', unpaid: 'orders.unpaid' };
+  return t(map[status] || 'orders.pending');
+}
+
+function getOrderStatusLabel(status) {
+  const map = {
+    pending: 'orders.pending',
+    completed: 'orders.completed',
+    cancelled: 'orders.cancelled',
+  };
+  return t(map[status] || 'orders.pending');
+}
+
+function getStatusClass(paymentStatus, orderStatus) {
+  if (orderStatus === 'cancelled') return 'status-cancelled';
+  if (paymentStatus === 'paid') return 'status-paid';
+  if (paymentStatus === 'unpaid') return 'status-unpaid';
+  return 'status-pending';
+}
+
+function formatDate(dateStr) {
+  if (!dateStr) return '';
+  return new Date(dateStr).toLocaleDateString(
+    currentLang === 'vi' ? 'vi-VN' : 'en-GB',
+    { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+  );
+}
+
+/* Load orders */
+async function loadOrders() {
+  const user = JSON.parse(localStorage.getItem('khobau_user') || 'null');
+  if (!user) {
+    showSignInRequired();
+    return;
+  }
+
+  try {
+    const data = await apiFetch('/orders');
+    const orders = data.orders || [];
+
+    if (orders.length === 0) {
+      showEmptyState();
+      return;
+    }
+
+    // Load details for each order
+    const detailed = await Promise.all(
+      orders.map(async (o) => {
+        try {
+          const detail = await apiFetch(`/orders/${o.id}`);
+          return { ...o, items: detail.order.items || [] };
+        } catch (_) {
+          return { ...o, items: [] };
+        }
+      })
+    );
+
+    renderOrders(detailed);
+  } catch (err) {
+    if (err.status === 401) {
+      showSignInRequired();
+    } else {
+      document.getElementById('orders-content').innerHTML = `
+        <div class="empty-state">
+          <h2>${t('orders.loadFailed')}</h2>
+          <p>${err.error || ''}</p>
+          <a href="/">${t('orders.backToStore')}</a>
+        </div>`;
+    }
+  }
+}
+
+function showSignInRequired() {
+  document.getElementById('orders-content').innerHTML = `
+    <div class="empty-state">
+      <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      <h2>${t('orders.signInRequired')}</h2>
+      <p></p>
+      <a href="/">${t('orders.backToStore')}</a>
+    </div>`;
+}
+
+function showEmptyState() {
+  document.getElementById('orders-content').innerHTML = `
+    <h1 class="orders-page-title">${t('orders.title')}</h1>
+    <div class="empty-state">
+      <svg class="empty-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <h2>${t('orders.empty')}</h2>
+      <p>${t('orders.emptyHint')}</p>
+      <a href="/">${t('orders.startShopping')}</a>
+    </div>`;
+}
+
+function renderOrders(orders) {
+  let html = `<h1 class="orders-page-title">${t('orders.title')}</h1>`;
+
+  orders.forEach((order, idx) => {
+    const statusLabel = order.payment_status === 'paid'
+      ? getPaymentStatusLabel('paid')
+      : getOrderStatusLabel(order.status);
+    const statusClass = getStatusClass(order.payment_status, order.status);
+    const isUnpaid = order.payment_status !== 'paid' && order.status !== 'cancelled';
+
+    let itemsHtml = '';
+    order.items.forEach(item => {
+      itemsHtml += `
+        <div class="order-item-row">
+          <span>
+            <span class="order-item-name">${item.name}</span>
+            <span class="order-item-qty">× ${item.quantity}</span>
+          </span>
+          <span class="order-item-price">${formatPrice(item.price * item.quantity)}</span>
+        </div>`;
+    });
+
+    html += `
+      <div class="order-card" id="order-${idx}">
+        <div class="order-card-header" onclick="toggleOrder(${idx})">
+          <div class="order-card-left">
+            <span class="order-code">${order.order_code}</span>
+            <span class="order-date">${formatDate(order.created_at)}</span>
+          </div>
+          <div class="order-card-right">
+            <span class="order-status ${statusClass}">${statusLabel}</span>
+            <span class="order-amount">${formatPrice(order.total_amount)}</span>
+            <svg class="expand-arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </div>
+        </div>
+        <div class="order-details">
+          <div class="order-items-list">
+            ${itemsHtml}
+          </div>
+          <div class="order-footer">
+            <span class="order-total-row">
+              <span class="order-total-label">${t('orders.total')}:</span>
+              <span class="order-total-value">${formatPrice(order.total_amount)}</span>
+            </span>
+            <a href="/receipt.html?order_id=${order.id}" class="order-receipt-link">
+              ${t('orders.viewReceipt')} →
+            </a>
+          </div>
+          ${isUnpaid ? `
+          <div class="order-actions">
+            <button class="order-action-btn btn-pay-now" onclick="payOrder(${order.id})">
+              ${t('orders.payNow')}
+            </button>
+            <button class="order-action-btn btn-cancel-order" onclick="cancelOrder(${order.id}, ${idx})">
+              ${t('orders.cancelOrder')}
+            </button>
+          </div>
+          ` : ''}
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('orders-content').innerHTML = html;
+}
+
+function toggleOrder(idx) {
+  const card = document.getElementById(`order-${idx}`);
+  if (card) card.classList.toggle('expanded');
+}
+
+async function cancelOrder(orderId, idx) {
+  if (!confirm(t('orders.confirmCancel'))) return;
+
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  try {
+    await apiFetch(`/orders/${orderId}`, { method: 'DELETE' });
+    // Reload orders to reflect the change
+    loadOrders();
+  } catch (err) {
+    alert(err.error || t('orders.cancelFailed'));
+    btn.disabled = false;
+    btn.textContent = t('orders.cancelOrder');
+  }
+}
+
+async function payOrder(orderId) {
+  const btn = event.target;
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  try {
+    const data = await apiFetch('/payment/create', {
+      method: 'POST',
+      body: JSON.stringify({ order_id: orderId }),
+    });
+    window.location.href = data.checkoutUrl;
+  } catch (err) {
+    alert(err.error || t('checkout.payFailed'));
+    btn.disabled = false;
+    btn.textContent = t('orders.payNow');
+  }
+}
+
+/* Init */
+loadOrders();
+</script>
+</body>
+</html>

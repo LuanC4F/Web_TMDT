@@ -1,0 +1,52 @@
+# ═══════════════════════════════════════════
+# KhoBau Digital — .gitignore
+# ═══════════════════════════════════════════
+
+# ── Sensitive / Private ────────────────────
+api/config.php
+.env
+.env.*
+
+# ── Database dumps with real data ──────────
+khobau_digital.sql
+
+# ── Internal reports & docs ────────────────
+my_report/
+docs/
+
+# ── AI agent config ────────────────────────
+.agent/
+.gemini/
+
+# ── Node ───────────────────────────────────
+node_modules/
+package-lock.json
+
+# ── Deployment artifacts ───────────────────
+*.zip
+setup.php
+
+# ── Dev-only files ─────────────────────────
+server.js
+server/
+dev-router.php
+share_ui_only/
+
+# ── SQL migrations (already in schema.sql) ─
+migration_*.sql
+
+# ── Misc deployment docs ──────────────────
+DEPLOY_SHARED_HOSTING.md
+
+# ── OS / IDE ───────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Logs ───────────────────────────────────
+*.log
+logs/

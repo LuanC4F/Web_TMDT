@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thông tin cá nhân — KhoBau Digital</title>
+  <meta name="description" content="Quản lý thông tin cá nhân tại KhoBau Digital" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
+  <style>
+    /* ── Profile Page Inline Styles ── */
+    .profile-page {
+      min-height: 100vh;
+      padding: 120px 20px 60px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .profile-header {
+      margin-bottom: 40px;
+    }
+
+    .profile-header h1 {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 400;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .profile-header p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .profile-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .profile-section h2 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .profile-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .profile-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .profile-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .profile-field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .profile-field input,
+    .profile-field textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+      outline: none;
+    }
+
+    .profile-field input:focus,
+    .profile-field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-muted);
+    }
+
+    .profile-field input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .profile-field input::placeholder,
+    .profile-field textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .profile-field textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .profile-email-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .profile-email-row .profile-field {
+      flex: 1;
+    }
+
+    .profile-verified {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+      white-space: nowrap;
+    }
+
+    .profile-verified.yes {
+      color: #5CB85C;
+      background: rgba(92, 184, 92, 0.1);
+    }
+
+    .profile-verified.no {
+      color: #E54D4D;
+      background: rgba(229, 77, 77, 0.1);
+    }
+
+    .profile-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-top: 8px;
+    }
+
+    .btn-save {
+      padding: 12px 32px;
+      background: var(--accent);
+      color: var(--bg-primary);
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-save:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-save:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      padding: 12px 24px;
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-weight: 500;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-secondary);
+      color: var(--text-primary);
+    }
+
+    .profile-msg {
+      font-size: 13px;
+      min-height: 20px;
+      margin-top: 4px;
+    }
+
+    .profile-msg.success { color: #5CB85C; }
+    .profile-msg.error   { color: #E54D4D; }
+
+    .profile-meta {
+      display: flex;
+      gap: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 8px;
+    }
+
+    .profile-meta span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 24px;
+      transition: color var(--transition-fast);
+    }
+
+    .back-link:hover {
+      color: var(--accent-hover);
+    }
+
+    @media (max-width: 640px) {
+      .profile-page { padding: 100px 16px 40px; }
+      .profile-section { padding: 20px; }
+      .profile-row { grid-template-columns: 1fr; }
+      .profile-header h1 { font-size: 28px; }
+      .profile-meta { flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER (simplified — just logo + back link) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="/" class="logo" data-i18n="site.name">KhoBau Digital</a>
+      <div class="header-actions">
+        <div class="auth-area">
+          <div class="user-menu" id="user-menu" style="display:none;">
+            <button class="user-avatar-btn" id="user-avatar-btn" aria-label="User menu">
+              <div class="user-avatar" id="user-avatar">U</div>
+            </button>
+            <div class="user-dropdown" id="user-dropdown">
+              <span class="user-email" id="user-email">user@email.com</span>
+              <a href="/profile.html" class="dropdown-item" data-i18n="profile.title">Profile</a>
+              <a href="/orders.html" class="dropdown-item" data-i18n="orders.myOrders">My Orders</a>
+              <button class="dropdown-item" id="logout-btn" data-i18n="auth.signOut">Sign Out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PROFILE CONTENT -->
+  <main class="profile-page" id="profile-page">
+    <a href="/" class="back-link">← <span data-i18n="profile.backToStore">Back to Store</span></a>
+
+    <div class="profile-header">
+      <h1 data-i18n="profile.title">Profile</h1>
+      <p data-i18n="profile.subtitle">Manage your personal information</p>
+    </div>
+
+    <!-- Personal Info Section -->
+    <section class="profile-section" id="section-info">
+      <h2 data-i18n="profile.personalInfo">Personal Information</h2>
+      <form class="profile-form" id="profile-form">
+        <div class="profile-email-row">
+          <div class="profile-field">
+            <label data-i18n="profile.email">Email</label>
+            <input type="email" id="pf-email" disabled />
+          </div>
+          <span class="profile-verified" id="pf-verified"></span>
+        </div>
+
+        <div class="profile-row">
+          <div class="profile-field">
+            <label data-i18n="profile.displayName">Display Name</label>
+            <input type="text" id="pf-name" maxlength="120" />
+          </div>
+          <div class="profile-field">
+            <label data-i18n="profile.phone">Phone</label>
+            <input type="tel" id="pf-phone" maxlength="30" />
+          </div>
+        </div>
+
+        <div class="profile-field">
+          <label data-i18n="profile.address">Address</label>
+          <textarea id="pf-address" maxlength="500" rows="2"></textarea>
+        </div>
+
+        <div class="profile-row">
+          <div class="profile-field">
+            <label data-i18n="profile.dob">Date of Birth</label>
+            <input type="date" id="pf-dob" />
+          </div>
+          <div></div>
+        </div>
+
+        <div class="profile-actions">
+          <div class="profile-msg" id="info-msg"></div>
+          <button type="submit" class="btn-save" id="info-save-btn" data-i18n="profile.save">Save Changes</button>
+        </div>
+      </form>
+
+      <div class="profile-meta">
+        <span id="pf-created"></span>
+        <span id="pf-last-login"></span>
+      </div>
+    </section>
+
+    <!-- Change Password Section -->
+    <section class="profile-section" id="section-password">
+      <h2 data-i18n="profile.changePassword">Change Password</h2>
+      <form class="profile-form" id="password-form">
+        <div class="profile-field">
+          <label data-i18n="profile.currentPassword">Current Password</label>
+          <input type="password" id="pf-current-pwd" autocomplete="current-password" />
+        </div>
+        <div class="profile-row">
+          <div class="profile-field">
+            <label data-i18n="profile.newPassword">New Password</label>
+            <input type="password" id="pf-new-pwd" autocomplete="new-password" minlength="6" />
+          </div>
+          <div class="profile-field">
+            <label data-i18n="profile.confirmPassword">Confirm New Password</label>
+            <input type="password" id="pf-confirm-pwd" autocomplete="new-password" />
+          </div>
+        </div>
+        <div class="profile-actions">
+          <div class="profile-msg" id="pwd-msg"></div>
+          <button type="submit" class="btn-save" id="pwd-save-btn" data-i18n="profile.updatePassword">Update Password</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/i18n.js?v=4"></script>
+  <script>
+    /* ── Profile Page Logic ── */
+    const $ = (sel) => document.querySelector(sel);
+
+    async function apiFetch(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...options.headers };
+      const route = path.startsWith('/') ? path.substring(1) : path;
+      const [routePart, queryPart] = route.split('?');
+      let url = `/api/index.php?route=${routePart}`;
+      if (queryPart) url += `&${queryPart}`;
+      const res = await fetch(url, { ...options, headers, credentials: 'same-origin' });
+      const data = await res.json();
+      if (res.status === 401) {
+        window.location.href = '/?login=1';
+        return;
+      }
+      if (!res.ok) throw { status: res.status, ...data };
+      return data;
+    }
+
+    function showMsg(el, text, type) {
+      el.textContent = text;
+      el.className = 'profile-msg ' + type;
+      if (type === 'success') setTimeout(() => { el.textContent = ''; el.className = 'profile-msg'; }, 3000);
+    }
+
+    // ── Init ──
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Check auth
+      const stored = localStorage.getItem('khobau_user');
+      if (!stored) {
+        window.location.href = '/?login=1';
+        return;
+      }
+
+      // Setup header UI
+      const user = JSON.parse(stored);
+      $('#user-menu').style.display = '';
+      $('#user-avatar').textContent = (user.display_name || user.email || 'U').charAt(0).toUpperCase();
+      $('#user-email').textContent = user.email;
+
+      // User dropdown toggle
+      $('#user-avatar-btn').addEventListener('click', () => {
+        $('#user-dropdown').classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.user-menu')) $('#user-dropdown').classList.remove('open');
+      });
+
+      // Logout
+      $('#logout-btn').addEventListener('click', async () => {
+        try { await apiFetch('/auth/logout'); } catch(e) {}
+        localStorage.removeItem('khobau_user');
+        window.location.href = '/';
+      });
+
+      // Language
+      const langBtn = document.querySelector('[data-i18n="lang.switch"]');
+      if (langBtn) langBtn.addEventListener('click', toggleLanguage);
+
+      // Load profile
+      try {
+        const data = await apiFetch('/profile');
+        fillProfile(data.profile);
+      } catch (e) {
+        if (e && e.status === 401) return;
+        showMsg($('#info-msg'), t('profile.loadError'), 'error');
+      }
+
+      // Apply i18n
+      applyI18n();
+
+      // Forms
+      $('#profile-form').addEventListener('submit', saveProfile);
+      $('#password-form').addEventListener('submit', changePassword);
+    });
+
+    function applyI18n() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const val = t(key);
+        if (val && val !== key) el.textContent = val;
+      });
+    }
+
+    function fillProfile(p) {
+      $('#pf-email').value = p.email || '';
+      $('#pf-name').value = p.display_name || '';
+      $('#pf-name').placeholder = t('profile.namePlaceholder');
+      $('#pf-phone').value = p.phone || '';
+      $('#pf-phone').placeholder = t('profile.phonePlaceholder');
+      $('#pf-address').value = p.address || '';
+      $('#pf-address').placeholder = t('profile.addressPlaceholder');
+      $('#pf-dob').value = p.date_of_birth || '';
+
+      // Verified badge
+      const badge = $('#pf-verified');
+      if (p.email_verified) {
+        badge.textContent = '✓ ' + t('profile.verified');
+        badge.className = 'profile-verified yes';
+      } else {
+        badge.textContent = '✗ ' + t('profile.notVerified');
+        badge.className = 'profile-verified no';
+      }
+
+      // Meta
+      if (p.created_at) {
+        $('#pf-created').textContent = t('profile.memberSince') + ' ' + new Date(p.created_at).toLocaleDateString();
+      }
+      if (p.last_login_at) {
+        $('#pf-last-login').textContent = t('profile.lastLogin') + ' ' + new Date(p.last_login_at).toLocaleString();
+      }
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const btn = $('#info-save-btn');
+      const msg = $('#info-msg');
+      btn.disabled = true;
+
+      try {
+        await apiFetch('/profile', {
+          method: 'PUT',
+          body: JSON.stringify({
+            display_name:  $('#pf-name').value.trim(),
+            phone:         $('#pf-phone').value.trim(),
+            address:       $('#pf-address').value.trim(),
+            date_of_birth: $('#pf-dob').value || '',
+          }),
+        });
+
+        showMsg(msg, t('profile.saveSuccess'), 'success');
+
+        // Update localStorage
+        const stored = JSON.parse(localStorage.getItem('khobau_user') || '{}');
+        stored.display_name = $('#pf-name').value.trim();
+        localStorage.setItem('khobau_user', JSON.stringify(stored));
+        $('#user-avatar').textContent = (stored.display_name || stored.email || 'U').charAt(0).toUpperCase();
+      } catch (err) {
+        showMsg(msg, err.error || t('profile.saveError'), 'error');
+      }
+      btn.disabled = false;
+    }
+
+    async function changePassword(e) {
+      e.preventDefault();
+      const btn = $('#pwd-save-btn');
+      const msg = $('#pwd-msg');
+
+      const currentPwd = $('#pf-current-pwd').value;
+      const newPwd     = $('#pf-new-pwd').value;
+      const confirmPwd = $('#pf-confirm-pwd').value;
+
+      if (!currentPwd || !newPwd) {
+        showMsg(msg, t('profile.pwdRequired'), 'error');
+        return;
+      }
+      if (newPwd.length < 6) {
+        showMsg(msg, t('profile.pwdMinLength'), 'error');
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        showMsg(msg, t('profile.pwdMismatch'), 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        await apiFetch('/profile/password', {
+          method: 'POST',
+          body: JSON.stringify({
+            current_password: currentPwd,
+            new_password:     newPwd,
+            confirm_password: confirmPwd,
+          }),
+        });
+        showMsg(msg, t('profile.pwdSuccess'), 'success');
+        $('#pf-current-pwd').value = '';
+        $('#pf-new-pwd').value = '';
+        $('#pf-confirm-pwd').value = '';
+      } catch (err) {
+        showMsg(msg, err.error || t('profile.pwdError'), 'error');
+      }
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
